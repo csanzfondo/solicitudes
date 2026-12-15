@@ -639,7 +639,16 @@ html{-webkit-tap-highlight-color:transparent}
 
 </div>
 
+<script>
+  // Si la aplicación no llega a arrancar (por ejemplo, falta config.js), lo explica en pantalla
+  setTimeout(function(){
+    if(window.__solicitudesOK) return;
+    var t = document.getElementById("cargTxt"); if(!t) return;
+    t.innerHTML = "No se ha podido arrancar la aplicación.<br><br>Lo más habitual es que falte el archivo <b>config.js</b> junto a index.html en GitHub, o que tenga un error al copiarlo. Comprueba que se abre esta dirección:<br><a href='config.js' target='_blank'>config.js</a>";
+  }, 8000);
+</script>
 <script type="module">
+window.__solicitudesOK = true;
 import { FIREBASE_CONFIG, URL_CORREOS, ADMIN_INICIAL } from "./config.js";
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, initializeAuth, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, createUserWithEmailAndPassword, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -650,9 +659,9 @@ import { getFirestore, collection, doc, getDoc, setDoc, updateDoc, onSnapshot, q
 
 const PERMISOS = {
   "Administrador": {crear:1, verTodas:1, estado:1, notas:1, stats:1, excel:1, admin:1},
-  "Gestor":        {crear:1, verTodas:1, estado:1, notas:1, stats:0, excel:1, admin:0},
+  "Gestor":        {crear:1, verTodas:0, estado:1, notas:1, stats:0, excel:0, admin:0},
   "Comercial":     {crear:1, verTodas:0, estado:0, notas:1, stats:0, excel:0, admin:0},
-  "Consulta":      {crear:0, verTodas:1, estado:0, notas:0, stats:0, excel:1, admin:0}
+  "Consulta":      {crear:0, verTodas:0, estado:0, notas:1, stats:0, excel:1, admin:0}
 };
 const CARGOS = Object.keys(PERMISOS);
 const INICIAL = new URLSearchParams(location.search).get("s") || "";
@@ -847,7 +856,7 @@ function aplicarPerfil(){
   document.querySelector("nav.tabs .in").style.setProperty("--ntabs", n);
   $("btnExcel").hidden = !perm.excel;
   $("btnAjustes").hidden = !perm.admin;
-  $("listaLead").textContent = perm.verTodas ? "Toca una solicitud para ver el detalle." : "Estas son las solicitudes que has registrado tú.";
+  $("listaLead").textContent = perm.verTodas ? "Toca una solicitud para ver el detalle." : (perm.estado ? "Estas son las solicitudes que has registrado tú. Toca una para cambiar su estado." : "Estas son las solicitudes que has registrado tú.");
   $("cuentaDatos").innerHTML = [["Nombre",perfil.nombre],["Correo",perfil.correo],["Código de agente",perfil.codigo||"—"],["Cargo",perfil.cargo]].map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 }
 
