@@ -1,37 +1,18 @@
-/* Solicitudes comerciales · service worker
-   Estrategia «primero la red»: siempre se carga la última versión publicada en GitHub
-   y solo se usa la copia guardada si no hay conexión. */
-const CACHE = 'solicitudes-v1';
-const BASICOS = ['./', './index.html', './manifest.webmanifest', './icono-192.png', './icono-512.png'];
+// Solicitudes comerciales · configuración
+// Este archivo se rellena UNA vez y no se vuelve a sustituir al actualizar index.html.
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICOS)).catch(() => {}));
-  self.skipWaiting();
-});
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // Firebase, fuentes y librerías van directas
-  e.respondWith(
-    fetch(req).then(res => {
-      const copia = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copia)).catch(() => {});
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
-  );
-});
-// Al tocar un aviso, abre la app en esa solicitud
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  const numero = e.notification.data && e.notification.data.numero;
-  const destino = './' + (numero ? '?s=' + encodeURIComponent(numero) : '');
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) { if ('focus' in c) { c.navigate(destino).catch(() => {}); return c.focus(); } }
-    return self.clients.openWindow(destino);
-  }));
-});
+// 1) Firebase → Configuración del proyecto → Tus apps → Configuración del SDK
+export const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD8e3G5gE3PqLkmfnC7P-jmLTAVB_51ncI",
+  authDomain: "solicitudes-comerciales.firebaseapp.com",
+  projectId: "solicitudes-comerciales",
+  storageBucket: "solicitudes-comerciales.firebasestorage.app",
+  messagingSenderId: "677849466363",
+  appId: "1:677849466363:web:16b6318cc8b656019cb75e"
+};
+
+// 2) URL del servicio de correos (Apps Script, termina en /exec). Vacía = sin correos.
+export const URL_CORREOS = "";
+
+// 3) Correo del primer administrador (el mismo que en las reglas de Firestore)
+export const ADMIN_INICIAL = "licitaciones@fondomovil.com";
