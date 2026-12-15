@@ -12,7 +12,7 @@ export const FIREBASE_CONFIG = {
 };
 
 // 2) URL del servicio de correos (Apps Script, termina en /exec). Vacía = sin correos.
-export const URL_CORREOS = "";
+export const URL_CORREOS = "https://script.google.com/macros/s/AKfycbxlt1LghkTexd928YxaJ8xG-mE9i9OZWCwjK5Zgky9ENBPAE1fitQNLVLut3XEa9Gka/exec";
 
 // 3) Correo del primer administrador (el mismo que en las reglas de Firestore)
 export const ADMIN_INICIAL = "licitaciones@fondomovil.com";
